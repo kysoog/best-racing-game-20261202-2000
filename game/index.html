@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vulture Mesa — Desert Circuit</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="view"></canvas>
+
+  <div id="hud">
+    <div class="corner top-left">
+      <div class="readout">
+        <span class="label">LAP</span>
+        <span class="value big" data-hud="lapValue">1/3</span>
+      </div>
+      <div class="readout">
+        <span class="label">POS</span>
+        <span class="value big" data-hud="positionValue">1/4</span>
+      </div>
+    </div>
+
+    <div class="corner top-right">
+      <canvas id="minimap" data-hud="minimap" width="210" height="210"></canvas>
+      <div id="standings"></div>
+    </div>
+
+    <div class="corner bottom-left">
+      <div id="speedo">
+        <span class="value huge" data-hud="speedValue">0</span>
+        <span class="unit">KM/H</span>
+      </div>
+      <div id="gearline">
+        <span data-hud="lapTimeValue">00:00.000</span>
+        <span class="sep">·</span>
+        <span>BEST <b data-hud="bestLapValue">--:--.---</b></span>
+        <span class="sep">·</span>
+        <span>LAST <b data-hud="lastLapValue">--:--.---</b></span>
+      </div>
+    </div>
+
+    <div class="corner bottom-right">
+      <div id="circuitname">VULTURE MESA</div>
+      <div id="sablereach">SABLE REACH · DESERT CIRCUIT</div>
+    </div>
+
+    <div id="countdown" data-hud="countdown"></div>
+    <div id="banner" data-hud="banner"></div>
+
+    <div id="results" data-hud="results">
+      <div data-hud="resultsBody"></div>
+    </div>
+
+    <div id="hint">W / ↑ throttle &nbsp;·&nbsp; S / ↓ brake &nbsp;·&nbsp; A D steer &nbsp;·&nbsp; SPACE handbrake &nbsp;·&nbsp; mouse look &nbsp;·&nbsp; R restart</div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

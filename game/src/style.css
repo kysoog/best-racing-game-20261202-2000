@@ -1,0 +1,323 @@
+/* The look of the game: a flat rally-style overlay that stays readable when
+   the whole picture is shrunk to a small thumbnail. */
+
+:root {
+  --ink: #f4efe6;
+  --panel: rgba(14, 16, 22, 0.62);
+  --edge: rgba(244, 239, 230, 0.28);
+  --hot: #ffb648;
+  --shade: rgba(8, 9, 13, 0.82);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #14161c;
+  color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+#hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.corner {
+  position: absolute;
+  display: flex;
+  gap: 14px;
+}
+
+.top-left {
+  top: 22px;
+  left: 26px;
+  align-items: flex-start;
+}
+
+.top-right {
+  top: 22px;
+  right: 26px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.bottom-left {
+  bottom: 24px;
+  left: 26px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.bottom-right {
+  bottom: 24px;
+  right: 26px;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* Speed and lap, the two numbers that must read at thumbnail size. */
+
+.value.big {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.value.huge {
+  font-size: 96px;
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.label {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  opacity: 0.7;
+  margin-bottom: 2px;
+}
+
+.readout {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px 16px 10px;
+  min-width: 116px;
+  backdrop-filter: blur(3px);
+}
+
+#speedo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 10px 20px 12px;
+  backdrop-filter: blur(3px);
+}
+
+#speedo .unit {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  opacity: 0.75;
+}
+
+#gearline {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+#gearline .sep {
+  opacity: 0.4;
+  margin: 0 4px;
+}
+
+#gearline b {
+  color: var(--hot);
+  font-weight: 700;
+}
+
+/* The minimap and the running order. */
+
+#minimap {
+  width: 210px;
+  height: 210px;
+  background: var(--shade);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+
+#standings {
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  line-height: 1.5;
+  min-width: 190px;
+}
+
+#standings .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  opacity: 0.72;
+}
+
+#standings .row.me {
+  opacity: 1;
+  color: var(--hot);
+}
+
+#standings .gap {
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The circuit name, bottom right. */
+
+#circuitname {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  opacity: 0.9;
+}
+
+#sablereach {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  opacity: 0.5;
+}
+
+/* The countdown, the lap banner and the results board. */
+
+#countdown {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 190px;
+  font-weight: 800;
+  letter-spacing: -6px;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 140ms linear;
+}
+
+#countdown.visible {
+  opacity: 1;
+}
+
+#banner {
+  position: absolute;
+  top: 15%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 58px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--hot);
+  opacity: 0;
+  transition: opacity 180ms linear;
+}
+
+#banner.visible {
+  opacity: 1;
+}
+
+#results {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 9, 13, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+#results.visible {
+  display: flex;
+}
+
+#results h2 {
+  font-size: 44px;
+  letter-spacing: 4px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+#results table {
+  border-collapse: collapse;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+
+#results th {
+  font-size: 13px;
+  letter-spacing: 2px;
+  opacity: 0.55;
+  padding: 0 16px 10px;
+  text-align: left;
+}
+
+#results td {
+  padding: 9px 16px;
+  border-top: 1px solid rgba(244, 239, 230, 0.14);
+}
+
+#results td.pos {
+  font-weight: 800;
+  color: var(--hot);
+  width: 44px;
+}
+
+#results tr.player td {
+  background: rgba(255, 182, 72, 0.12);
+}
+
+#results .num {
+  text-align: right;
+}
+
+#results .foot {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 19px;
+  opacity: 0.8;
+}
+
+#hint {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: 0.42;
+}
