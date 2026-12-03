@@ -24,28 +24,30 @@
 // Understeer, oversteer, countersteer and drift all fall out of those four
 // lines, so nothing about the handling is scripted.
 
-import { CAR_STYLE, CIRCUIT, HANDLING, PALETTE } from './config.js';
+import { CAR_STYLE, CIRCUIT, HANDLING, PALETTE, RACE } from './config.js';
 import { clamp, damp, makeRandom } from './math.js';
 import { MeshBuilder } from './mesh.js';
 
 const GRAVITY = 9.81;
+// The deceleration the drivers plan their braking around. The tyres can give
+// a little more than this, so they always have something in hand.
+const BRAKING = 7;
 
-// A wedge-shaped box: front and back each have a width, a floor and a roof.
+// A wedge-shaped box: front and back each have a width, a floor, a roof and
+// a place along the car.
 function taperedBox(builder, front, back, colour, topColour = null) {
-  const [frontWidth, frontBottom, frontTop] = front;
-  const [backWidth, backBottom, backTop] = back;
+  const [frontWidth, frontBottom, frontTop, frontZ] = front;
+  const [backWidth, backBottom, backTop, backZ] = back;
   const roof = topColour || colour;
-  const zb = 0.55;
-  const zf = 0.55;
   const c = {
-    frontTopLeft: [-frontWidth, frontTop, zf],
-    frontTopRight: [frontWidth, frontTop, zf],
-    frontBottomLeft: [-frontWidth * 0.86, frontBottom, zf],
-    frontBottomRight: [frontWidth * 0.86, frontBottom, zf],
-    backTopLeft: [-backWidth, backTop, -zb],
-    backTopRight: [backWidth, backTop, -zb],
-    backBottomLeft: [-backWidth * 0.9, backBottom, -zb],
-    backBottomRight: [backWidth * 0.9, backBottom, -zb],
+    frontTopLeft: [-frontWidth, frontTop, frontZ],
+    frontTopRight: [frontWidth, frontTop, frontZ],
+    frontBottomLeft: [-frontWidth * 0.86, frontBottom, frontZ],
+    frontBottomRight: [frontWidth * 0.86, frontBottom, frontZ],
+    backTopLeft: [-backWidth, backTop, backZ],
+    backTopRight: [backWidth, backTop, backZ],
+    backBottomLeft: [-backWidth * 0.9, backBottom, backZ],
+    backBottomRight: [backWidth * 0.9, backBottom, backZ],
   };
   builder.quad(c.frontTopLeft, c.frontTopRight, c.backTopRight, c.backTopLeft, roof);
   builder.quad(c.backBottomLeft, c.backBottomRight, c.frontBottomRight, c.frontBottomLeft, colour);
@@ -60,32 +62,45 @@ function taperedBox(builder, front, back, colour, topColour = null) {
 export function buildCarBody(colour, trim) {
   const builder = new MeshBuilder();
   const halfWidth = CAR_STYLE.width / 2;
-  // The main tub.
-  taperedBox(builder, [halfWidth * 0.86, 0.12, 0.66], [halfWidth * 0.98, 0.1, 0.72], colour);
+  const wheelbase = HANDLING.wheelbase;
+  const frontAxle = wheelbase * HANDLING.frontAxleShare;
+  const rearAxle = wheelbase - frontAxle;
+  // The main tub, running from behind the back axle to the front.
+  taperedBox(builder, [0.62, 0.1, 0.78, 1.55], [0.6, 0.1, 0.78, -1.55], colour);
   // The nose, lower and narrower.
-  taperedBox(builder, [halfWidth * 0.42, 0.08, 0.4], [halfWidth * 0.86, 0.12, 0.66], colour);
+  taperedBox(builder, [0.22, 0.06, 0.3, 2.26], [0.6, 0.1, 0.72, 1.5], colour);
   // The engine cover and the roll hoop behind the cockpit.
-  taperedBox(builder, [halfWidth * 0.5, 0.3, 0.62], [halfWidth * 0.9, 0.12, 0.7], trim);
+  taperedBox(builder, [0.46, 0.16, 0.84, -0.2], [0.34, 0.14, 0.62, -1.9], trim);
+  // The wheel arches. The wheels run inside them, at one width on every car,
+  // so the body reads as one shape with the wheels tucked under it.
+  for (const side of [-1, 1]) {
+    const inner = side * 0.54;
+    const outer = side * halfWidth;
+    const lo = Math.min(inner, outer);
+    const hi = Math.max(inner, outer);
+    builder.box([lo, 0.4, frontAxle - 0.42], [hi, 0.8, frontAxle + 0.42], colour);
+    builder.box([lo, 0.4, -rearAxle - 0.46], [hi, 0.8, -rearAxle + 0.46], colour);
+  }
   // The cockpit opening.
-  builder.box([-0.4, 0.62, -0.5], [0.4, 0.68, 0.55], [0.06, 0.06, 0.08, 1]);
+  builder.box([-0.34, 0.78, -0.14], [0.34, 0.83, 0.5], [0.06, 0.06, 0.08, 1]);
   // The windscreen, a shallow wedge of glass.
   builder.quad(
-    [-0.36, 0.68, 0.5],
-    [0.36, 0.68, 0.5],
-    [0.3, 1.0, 0.16],
-    [-0.3, 1.0, 0.16],
+    [-0.36, 0.78, 0.5],
+    [0.36, 0.78, 0.5],
+    [0.3, 1.06, 0.16],
+    [-0.3, 1.06, 0.16],
     [PALETTE.glass[0], PALETTE.glass[1], PALETTE.glass[2], 1],
   );
   builder.quad(
-    [-0.3, 1.0, 0.16],
-    [0.3, 1.0, 0.16],
-    [0.34, 1.0, -0.42],
-    [-0.34, 1.0, -0.42],
+    [-0.3, 1.06, 0.16],
+    [0.3, 1.06, 0.16],
+    [0.34, 1.06, -0.42],
+    [-0.34, 1.06, -0.42],
     [PALETTE.glass[0], PALETTE.glass[1], PALETTE.glass[2], 1],
   );
   // Side mirrors.
   for (const side of [-1, 1]) {
-    builder.box([side * 0.42 - 0.07, 0.72, 0.18], [side * 0.42 + 0.07, 0.8, 0.34], trim);
+    builder.box([side * 0.42 - 0.07, 0.8, 0.18], [side * 0.42 + 0.07, 0.88, 0.34], trim);
   }
   // Front splitter and rear wing.
   builder.box([-halfWidth * 0.98, 0.02, 1.98], [halfWidth * 0.98, 0.08, 2.24], trim);
@@ -93,14 +108,15 @@ export function buildCarBody(colour, trim) {
   for (const side of [-1, 1]) {
     builder.box([side * halfWidth * 0.86 - 0.04, 0.62, -2.08], [side * halfWidth * 0.86 + 0.04, 0.96, -1.92], trim);
   }
-  // Lamps: a pair of pale ones at the front, red at the back.
+  // Lamps: a pair of pale ones at the front, red at the back. Both sit on
+  // the bodywork, not out in the air behind it.
   for (const side of [-1, 1]) {
-    builder.box([side * 0.42 - 0.14, 0.34, 2.06], [side * 0.42 + 0.14, 0.46, 2.12], [0.92, 0.9, 0.78, 1]);
-    builder.box([side * 0.4 - 0.13, 0.44, -2.16], [side * 0.4 + 0.13, 0.54, -2.11], [0.72, 0.12, 0.08, 1]);
+    builder.box([side * 0.3 - 0.12, 0.28, 1.58], [side * 0.3 + 0.12, 0.38, 1.64], [0.92, 0.9, 0.78, 1]);
+    builder.box([side * 0.26 - 0.11, 0.42, -1.94], [side * 0.26 + 0.11, 0.52, -1.88], [0.72, 0.12, 0.08, 1]);
   }
   // Exhausts.
   for (const side of [-1, 1]) {
-    builder.box([side * 0.22 - 0.06, 0.3, -2.2], [side * 0.22 + 0.06, 0.38, -2.14], [0.3, 0.3, 0.32, 1]);
+    builder.box([side * 0.15 - 0.05, 0.22, -1.94], [side * 0.15 + 0.05, 0.3, -1.88], [0.3, 0.3, 0.32, 1]);
   }
   return builder;
 }
@@ -132,9 +148,14 @@ export class AiDriver {
     const track = this.track;
     const index = car.trackIndex;
     const speed = Math.max(car.speed, 0.001);
-    const lookAhead = 7 + speed * 0.72;
+    const samples = track.centre.length;
+    const spacing = track.length / samples;
+    const lookAhead = 9 + speed * 0.85;
     const targetIndex = track.sampleAhead(index, lookAhead);
-    const target = track.pointAt(targetIndex, track.racingOffset[targetIndex]);
+    // Off the road the driver aims at the middle of the tarmac, not at the
+    // racing line, which is out on the kerb where they cannot reach it.
+    const targetOffset = car.offRoad ? 0 : track.racingOffset[targetIndex];
+    const target = track.pointAt(targetIndex, targetOffset);
 
     const forwardX = Math.cos(car.heading);
     const forwardZ = Math.sin(car.heading);
@@ -145,22 +166,32 @@ export class AiDriver {
     const toTargetZ = target[2] - car.z;
     const ahead = toTargetX * forwardX + toTargetZ * forwardZ;
     const across = toTargetX * rightX + toTargetZ * rightZ;
-    let steer = Math.atan2(across, Math.max(ahead, 0.5)) * 2.1;
+    // Pure pursuit: the lock that puts the car on the arc to the target,
+    // divided by the lock the tyres give at this speed.
+    const alpha = Math.atan2(across, Math.max(ahead, 3));
+    const wanted = Math.atan2(2 * HANDLING.wheelbase * Math.sin(alpha), Math.max(ahead, 4));
+    const lock = HANDLING.maxSteer / (1 + speed * HANDLING.steerSpeedFalloff);
+    let steer = wanted / lock;
 
     // A slow wander so the cars do not all drive on rails.
     this.wobble += dt;
     steer += Math.sin(this.wobble * 0.7 + car.number) * 0.035;
 
-    // Slow down for the corner that is coming up.
+    // Slow down for the corner that is coming up. Every sample within
+    // braking distance is checked, and the tightest one wins: the driver
+    // brakes early for the hairpin rather than at the apex.
     let targetSpeed = HANDLING.topSpeed * this.skill;
-    for (let step = 1; step <= 12; step += 1) {
-      const aheadIndex = track.sampleAhead(index, step * 9);
+    for (let step = 2; step <= 100; step += 1) {
+      const aheadIndex = (index + step) % samples;
       const curvature = Math.abs(track.curvature[aheadIndex]);
       if (curvature < 1e-4) continue;
       const radius = 1 / curvature;
-      const cornerSpeed = Math.sqrt(HANDLING.grip * GRAVITY * radius * this.skill * 0.92);
-      const distance = step * 9;
-      const allowed = Math.sqrt(cornerSpeed * cornerSpeed + 2 * 9 * distance);
+      // The corner speed the tyres can hold, with margin: the pure pursuit
+      // lock lags the corner, so the limit has to leave room for the car to
+      // gather itself up before the apex.
+      const cornerSpeed = Math.sqrt(HANDLING.grip * GRAVITY * radius * this.skill * 0.5);
+      const distance = step * spacing;
+      const allowed = Math.sqrt(cornerSpeed * cornerSpeed + 2 * BRAKING * distance);
       if (allowed < targetSpeed) targetSpeed = allowed;
     }
 
@@ -174,7 +205,7 @@ export class AiDriver {
 
     // Off the tarmac: ease off and steer back on.
     if (car.offRoad) {
-      targetSpeed = Math.min(targetSpeed, 22);
+      targetSpeed = Math.min(targetSpeed, 14);
       steer += clamp(-car.lateral * 0.16, -0.6, 0.6);
     }
 
@@ -230,7 +261,9 @@ export class Car {
     const track = this.track;
     const row = Math.floor(gridSlot / 2);
     const side = gridSlot % 2 === 0 ? 1 : -1;
-    const index = (track.startIndex - 5 - row * 4 + track.centre.length * 2) % track.centre.length;
+    const index = (
+      track.startIndex - RACE.gridOffset - row * RACE.gridSpacing + track.centre.length * 2
+    ) % track.centre.length;
     const lateral = side * 2.1;
     const point = track.pointAt(index, lateral);
     this.x = point[0];
@@ -257,6 +290,8 @@ export class Car {
     this.lastLap = null;
     this.bestLap = null;
     this.lapStartTime = 0;
+    // The grid is behind the line: the first crossing starts lap one.
+    this.onFirstLap = false;
     this.finishTime = null;
     this.finished = false;
     this.position = gridSlot + 1;
@@ -271,6 +306,7 @@ export class Car {
     const found = this.track.locate(this.x, this.z, this.trackIndex);
     this.trackIndex = found.index;
     this.lateral = found.lateral;
+    this.progress = this.track.arcLengthAt(found.index);
     const half = CIRCUIT.halfWidth;
     this.offRoad = Math.abs(found.lateral) > half;
     this.surfaceGrip = this.offRoad ? HANDLING.gripSand : 1;
@@ -313,7 +349,9 @@ export class Car {
     let brakeForce = 0;
     if (brake > 0) {
       if (v > 0.6) {
-        brakeForce = -brake * Math.min(HANDLING.brakePower / Math.max(Math.abs(v), 9), 16000);
+        // The brakes are traction limited: ask for everything the pedal can
+        // give and let the friction circle below decide what the tyres take.
+        brakeForce = -brake * Math.min(HANDLING.brakePower, rearMax);
       } else {
         drive = -brake * Math.min(HANDLING.reversePower / Math.max(Math.abs(v), 6), 5000);
       }

@@ -16,7 +16,7 @@ import { Hud } from './hud.js';
 import { Input } from './input.js';
 import { Race } from './race.js';
 import { Renderer } from './renderer.js';
-import { SkidMarks, Smoke } from './fx.js';
+import { ContactShadows, SkidMarks, Smoke } from './fx.js';
 import { damp, makeRandom, mat4, mat4Basis, mat4Wheel } from './math.js';
 import { stageShot } from './shots.js';
 import { Track } from './track.js';
@@ -51,7 +51,10 @@ export class Game {
     this.input = new Input(canvas, this.camera);
     this.audio = new Audio();
     this.skids = new SkidMarks(this.gl);
-    this.smoke = new Smoke(this.gl);
+    // The shadow that sits under each car, so it does not float.
+    this.contact = new ContactShadows(this.gl);
+    // The smoke builds its own vertex array, so it wants the raw context.
+    this.smoke = new Smoke(this.gl.gl);
     this.paused = false;
     this.countdownBeep = 0;
     this.model = mat4();
@@ -114,7 +117,15 @@ export class Game {
       for (let index = 0; index < wheels.length; index += 1) {
         const wheel = wheels[index];
         if (index >= 2) {
-          this.skids.record(`${car.number}:${index}`, wheel.position[0], wheel.position[1], wheel.position[2], car.heading, CAR_STYLE.wheelWidth + 0.1, strength);
+          this.skids.record(
+            `${car.number}:${index}`,
+            wheel.position[0],
+            wheel.position[1] - CAR_STYLE.wheelRadius,
+            wheel.position[2],
+            car.heading,
+            CAR_STYLE.wheelWidth + 0.1,
+            strength,
+          );
         }
         if (strength > 0.22 && car.speed > 12) {
           this.smoke.spawn(wheel.position[0], wheel.position[1] - 0.25, wheel.position[2], strength);
@@ -175,12 +186,12 @@ export class Game {
   gridCamera() {
     const track = this.track;
     const start = track.startIndex;
-    const behind = (start - 34 + track.centre.length * 2) % track.centre.length;
-    const eye = track.pointAt(behind, -13.5);
-    const look = track.pointAt(start + 6, 0);
-    this.camera.position = [eye[0], eye[1] + 7.4, eye[2]];
-    this.camera.target = [look[0], look[1] + 2.6, look[2]];
-    this.camera.fov = 54;
+    const behind = (start - 28 + track.centre.length * 2) % track.centre.length;
+    const eye = track.pointAt(behind, 0);
+    const look = track.pointAt(start - 10, 0);
+    this.camera.position = [eye[0], eye[1] + 4.6, eye[2]];
+    this.camera.target = [look[0], look[1] + 1.2, look[2]];
+    this.camera.fov = 46;
   }
 
   // Draw one frame: shadows first, then the world, then the transparent bits.
@@ -220,8 +231,10 @@ export class Game {
     }
 
     this.skids.sync();
+    this.contact.sync(this.race.cars);
     renderer.beginTransparentPass();
     renderer.drawWorld(this.skids.mesh);
+    renderer.drawWorld(this.contact.mesh);
     this.smoke.sync();
     const basis = renderer.cameraBasis();
     renderer.drawParticles(this.smoke, basis.right, basis.up);

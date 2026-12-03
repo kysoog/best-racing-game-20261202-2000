@@ -91,6 +91,35 @@ export function buildSign(text, height, colour, background) {
   return builder;
 }
 
+// A board with more than one line of text on it: the panel is as wide as
+// the longest line, and the lines are stacked from the bottom up.
+export function buildSignPanel(lines, height, colour, background, gap = 0.4) {
+  const builder = new MeshBuilder();
+  const rows = (Array.isArray(lines) ? lines : [lines]).map((line) => String(line).toUpperCase());
+  const cell = height / ROWS;
+  const widths = rows.map((line) => line.length * CELL * cell);
+  const panelWidth = Math.max(...widths);
+  const totalHeight = rows.length * height + (rows.length - 1) * height * gap;
+
+  if (background) {
+    const board = new MeshBuilder();
+    board.box([-panelWidth / 2 - cell, -cell, -0.07], [panelWidth / 2 + cell, totalHeight + cell, 0.07], background);
+    builder.append(board);
+  }
+
+  rows.forEach((line, index) => {
+    const label = buildSign(line, height, colour, null);
+    const bottom = totalHeight - (index + 1) * height - index * height * gap;
+    builder.append(label, [
+      1, 0, 0, 0,
+      0, 1, 0, 0,
+      0, 0, 1, 0,
+      0, bottom, 0.075, 1,
+    ]);
+  });
+  return builder;
+}
+
 // A pit board with a driver's name and number, standing on the infield.
 export function buildPitBoard(name, number, height, colour) {
   const builder = new MeshBuilder();

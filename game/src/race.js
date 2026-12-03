@@ -2,8 +2,9 @@
 // the results board at the end.
 //
 // The lap rule is the one real racing uses. The grid sits behind the start
-// line, so the first time a car crosses the line it completes lap one; the
-// race is over when a car has crossed it three times.
+// line, so the first crossing of the line starts lap one and the clock for
+// that lap; every crossing after that completes a lap. The race is over when
+// a car has completed all three.
 
 import { RACE } from './config.js';
 import { Car } from './car.js';
@@ -14,10 +15,16 @@ export const RaceState = {
   FINISHED: 'finished',
 };
 
+// How long the flag stays out after the winner is home before the results
+// come up: the cars slow down over the line and the finish banner has to be
+// readable before the board covers the screen.
+const FINISH_DELAY = 2.5;
+
 export class Race {
   constructor(drivers, track) {
     this.drivers = drivers;
     this.track = track;
+    this.laps = RACE.laps;
     this.cars = drivers.map((driver) => new Car(driver, track, this));
     this.reset();
   }
@@ -32,6 +39,7 @@ export class Race {
     this.countdown = RACE.countdownSeconds;
     this.events = [];
     this.finishOrder = [];
+    this.finishDelay = null;
     this.ranked = [...this.cars];
     for (let i = 0; i < this.cars.length; i += 1) {
       this.cars[i].reset(i);
@@ -44,7 +52,6 @@ export class Race {
   step(dt, controlsFor) {
     if (this.state === RaceState.COUNTDOWN) {
       this.countdown -= dt;
-      this.clock += dt;
       if (this.countdown <= 0) {
         this.countdown = 0;
         this.state = RaceState.RUNNING;
@@ -71,11 +78,16 @@ export class Race {
         this.finishOrder.push(car);
         this.events.push({ type: 'finish', car });
       }
-      // The race is over once the player is home and two cars are in.
+      // The race is over once the player is home and two cars are in, but
+      // the board waits for the flag to have been out a moment.
       const player = this.player;
       if (player.finished && this.finishOrder.length >= 2) {
-        this.state = RaceState.FINISHED;
-        this.events.push({ type: 'raceOver' });
+        if (this.finishDelay === null) this.finishDelay = FINISH_DELAY;
+        this.finishDelay -= dt;
+        if (this.finishDelay <= 0) {
+          this.state = RaceState.FINISHED;
+          this.events.push({ type: 'raceOver' });
+        }
       }
     }
 
@@ -90,6 +102,14 @@ export class Race {
     car.previousProgress = current;
     if (previous === undefined) return;
     if (!(previous > length * 0.75 && current < length * 0.25 && car.speed > 2)) return;
+
+    // The grid is behind the line, so the first crossing does not finish a
+    // lap: it starts one, and the clock for lap one starts there.
+    if (!car.onFirstLap) {
+      car.onFirstLap = true;
+      car.lapStartTime = this.clock;
+      return;
+    }
 
     const lapTime = this.clock - car.lapStartTime;
     car.lapStartTime = this.clock;

@@ -1,0 +1,226 @@
+[
+  {
+    "file": "1-start.jpg",
+    "scene": "start",
+    "seed": 7,
+    "ready": true,
+    "bytes": 106165,
+    "width": 1280,
+    "height": 720,
+    "exceptionCount": 0,
+    "errorCount": 0,
+    "errors": [],
+    "shotError": null,
+    "state": {
+      "scene": "start",
+      "tick": 0,
+      "x": 35.594,
+      "z": -117.635,
+      "speed": 0,
+      "lap": 0,
+      "raceState": "countdown",
+      "clock": 0,
+      "bestLap": null,
+      "opponents": [
+        {
+          "name": "Cinder",
+          "number": 12,
+          "x": 26.228,
+          "z": -113.281,
+          "speedKph": 0,
+          "lap": 0,
+          "position": 3,
+          "offRoad": false
+        },
+        {
+          "name": "Halcyon",
+          "number": 23,
+          "x": 26.159,
+          "z": -117.48,
+          "speedKph": 0,
+          "lap": 0,
+          "position": 4,
+          "offRoad": false
+        },
+        {
+          "name": "Ridgeback",
+          "number": 31,
+          "x": 35.663,
+          "z": -113.435,
+          "speedKph": 0,
+          "lap": 0,
+          "position": 2,
+          "offRoad": false
+        }
+      ]
+    }
+  },
+  {
+    "file": "2-race.jpg",
+    "scene": "race",
+    "seed": 7,
+    "ready": true,
+    "bytes": 107988,
+    "width": 1280,
+    "height": 720,
+    "exceptionCount": 0,
+    "errorCount": 0,
+    "errors": [],
+    "shotError": null,
+    "state": {
+      "scene": "race",
+      "tick": 3387,
+      "x": 192.765,
+      "z": -19.966,
+      "speed": 77.5,
+      "lap": 2,
+      "raceState": "running",
+      "clock": 109.483,
+      "bestLap": 48.667,
+      "opponents": [
+        {
+          "name": "Cinder",
+          "number": 12,
+          "x": 191.208,
+          "z": -28.186,
+          "speedKph": 74,
+          "lap": 2,
+          "position": 2,
+          "offRoad": false
+        },
+        {
+          "name": "Halcyon",
+          "number": 23,
+          "x": 189.257,
+          "z": -36.09,
+          "speedKph": 69.7,
+          "lap": 2,
+          "position": 3,
+          "offRoad": false
+        },
+        {
+          "name": "Ridgeback",
+          "number": 31,
+          "x": 189.357,
+          "z": -35.01,
+          "speedKph": 69.7,
+          "lap": 2,
+          "position": 4,
+          "offRoad": false
+        }
+      ]
+    }
+  },
+  {
+    "file": "3-finish.jpg",
+    "scene": "finish",
+    "seed": 7,
+    "ready": true,
+    "bytes": 117366,
+    "width": 1280,
+    "height": 720,
+    "exceptionCount": 0,
+    "errorCount": 0,
+    "errors": [],
+    "shotError": null,
+    "state": {
+      "scene": "finish",
+      "tick": 9232,
+      "x": 67.859,
+      "z": -116.637,
+      "speed": 97.3,
+      "lap": 3,
+      "raceState": "running",
+      "clock": 150.683,
+      "bestLap": 48.65,
+      "opponents": [
+        {
+          "name": "Cinder",
+          "number": 12,
+          "x": 62.543,
+          "z": -116.97,
+          "speedKph": 97.4,
+          "lap": 3,
+          "position": 2,
+          "offRoad": false
+        },
+        {
+          "name": "Halcyon",
+          "number": 23,
+          "x": 41.166,
+          "z": -116.732,
+          "speedKph": 111.7,
+          "lap": 2,
+          "position": 4,
+          "offRoad": false
+        },
+        {
+          "name": "Ridgeback",
+          "number": 31,
+          "x": 44.236,
+          "z": -116.102,
+          "speedKph": 110,
+          "lap": 2,
+          "position": 3,
+          "offRoad": false
+        }
+      ]
+    }
+  },
+  {
+    "file": "4-results.jpg",
+    "scene": "results",
+    "seed": 7,
+    "ready": true,
+    "bytes": 78435,
+    "width": 1280,
+    "height": 720,
+    "exceptionCount": 0,
+    "errorCount": 0,
+    "errors": [],
+    "shotError": null,
+    "state": {
+      "scene": "results",
+      "tick": 9393,
+      "x": 141.11,
+      "z": -95.922,
+      "speed": 69.4,
+      "lap": 3,
+      "raceState": "finished",
+      "clock": 153.633,
+      "bestLap": 48.65,
+      "opponents": [
+        {
+          "name": "Cinder",
+          "number": 12,
+          "x": 137.687,
+          "z": -97.925,
+          "speedKph": 73.1,
+          "lap": 3,
+          "position": 2,
+          "offRoad": false
+        },
+        {
+          "name": "Halcyon",
+          "number": 23,
+          "x": 121.938,
+          "z": -105.329,
+          "speedKph": 91.2,
+          "lap": 3,
+          "position": 4,
+          "offRoad": false
+        },
+        {
+          "name": "Ridgeback",
+          "number": 31,
+          "x": 124.259,
+          "z": -104.998,
+          "speedKph": 88.7,
+          "lap": 3,
+          "position": 3,
+          "offRoad": false
+        }
+      ]
+    }
+  }
+]

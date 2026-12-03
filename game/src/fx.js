@@ -16,11 +16,13 @@ export class SkidMarks {
     this.last = new Map();
   }
 
-  // Record a mark under a wheel, if that wheel is slipping.
-  record(key, x, z, heading, width, strength) {
+  // Record a mark under a wheel, if that wheel is slipping. The height comes
+  // with it, because the road goes up and down and the rubber has to stay on
+  // the tarmac.
+  record(key, x, y, z, heading, width, strength) {
     if (strength < 0.12) return;
     const previous = this.last.get(key);
-    this.last.set(key, { x, z });
+    this.last.set(key, { x, y, z });
     if (!previous) return;
     const dx = x - previous.x;
     const dz = z - previous.z;
@@ -31,7 +33,8 @@ export class SkidMarks {
     const halfWidth = width * 0.5;
     const alpha = clamp(strength * 0.85, 0.1, 0.62);
     this.segments.push({
-      x0: previous.x, z0: previous.z, x1: x, z1: z, nx, nz, halfWidth, alpha,
+      x0: previous.x, y0: previous.y, z0: previous.z,
+      x1: x, y1: y, z1: z, nx, nz, halfWidth, alpha,
     });
     if (this.segments.length > this.capacity) this.segments.shift();
     this.dirty = true;
@@ -43,10 +46,10 @@ export class SkidMarks {
     const builder = new MeshBuilder();
     for (const segment of this.segments) {
       const colour = [0.05, 0.05, 0.06, segment.alpha];
-      const a = [segment.x0 + segment.nx * segment.halfWidth, 0.02, segment.z0 + segment.nz * segment.halfWidth];
-      const b = [segment.x0 - segment.nx * segment.halfWidth, 0.02, segment.z0 - segment.nz * segment.halfWidth];
-      const c = [segment.x1 - segment.nx * segment.halfWidth, 0.02, segment.z1 - segment.nz * segment.halfWidth];
-      const d = [segment.x1 + segment.nx * segment.halfWidth, 0.02, segment.z1 + segment.nz * segment.halfWidth];
+      const a = [segment.x0 + segment.nx * segment.halfWidth, segment.y0 + 0.02, segment.z0 + segment.nz * segment.halfWidth];
+      const b = [segment.x0 - segment.nx * segment.halfWidth, segment.y0 + 0.02, segment.z0 - segment.nz * segment.halfWidth];
+      const c = [segment.x1 - segment.nx * segment.halfWidth, segment.y1 + 0.02, segment.z1 - segment.nz * segment.halfWidth];
+      const d = [segment.x1 + segment.nx * segment.halfWidth, segment.y1 + 0.02, segment.z1 + segment.nz * segment.halfWidth];
       builder.quad(a, b, c, d, colour);
     }
     if (!this.mesh) {
@@ -61,6 +64,35 @@ export class SkidMarks {
     this.segments.length = 0;
     this.last.clear();
     this.dirty = true;
+  }
+}
+
+// A soft shadow under every car, so the body sits on the road instead of
+// hovering over it. The quad is laid in the plane of the road the car is on,
+// so it follows the banking.
+export class ContactShadows {
+  constructor(gl) {
+    this.gl = gl;
+    this.mesh = null;
+  }
+
+  sync(cars) {
+    const builder = new MeshBuilder();
+    for (const car of cars) {
+      const colour = [0.03, 0.03, 0.04, 0.45];
+      const corner = (along, across, up) => [
+        car.x + car.forward[0] * along + car.left[0] * across + car.up[0] * up,
+        car.y + car.forward[1] * along + car.left[1] * across + car.up[1] * up,
+        car.z + car.forward[2] * along + car.left[2] * across + car.up[2] * up,
+      ];
+      const a = corner(2.1, -1.0, 0.03);
+      const b = corner(2.1, 1.0, 0.03);
+      const c = corner(-2.3, 1.0, 0.03);
+      const d = corner(-2.3, -1.0, 0.03);
+      builder.quad(a, b, c, d, colour);
+    }
+    if (!this.mesh) this.mesh = this.gl.uploadMesh(builder, true);
+    else this.gl.updateMesh(this.mesh, builder);
   }
 }
 

@@ -113,7 +113,7 @@ export class Renderer {
 
   // Draw every shadow caster from the sun's point of view.
   beginShadowPass(target) {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     this.lightMatrixAround(target);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.gl.shadowFramebuffer);
     gl.viewport(0, 0, this.gl.shadowSize, this.gl.shadowSize);
@@ -124,28 +124,39 @@ export class Renderer {
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.FRONT);
     gl.clear(gl.DEPTH_BUFFER_BIT);
+    // The shadow map is attached to this framebuffer, so it must not stay
+    // bound to a texture unit while it is being drawn into: a texture that
+    // is sampled and rendered into at the same time is a feedback loop, and
+    // the driver drops the draw, which leaves the map empty and the scene
+    // with no cast shadows at all.
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, null);
     gl.useProgram(this.depth.handle);
     gl.uniformMatrix4fv(this.depth.uniforms.uProjection, false, this.lightMatrix);
+    // The light matrix already carries the view from the sun, so the view
+    // the depth shader multiplies by has to be the identity. Left unset it
+    // is a zero matrix, and nothing is ever drawn into the shadow map.
+    gl.uniformMatrix4fv(this.depth.uniforms.uView, false, this.identity);
     return gl;
   }
 
   // One shadow caster, in its own model space.
   drawShadowCaster(mesh, model) {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     gl.uniformMatrix4fv(this.depth.uniforms.uModel, false, model);
     gl.bindVertexArray(mesh.vao);
     gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_INT, 0);
   }
 
   endShadowPass() {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.cullFace(gl.BACK);
   }
 
   // The lit pass: sky first, then every solid surface.
   beginScenePass(width, height) {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     gl.viewport(0, 0, width, height);
     gl.clearColor(LIGHT.below[0], LIGHT.below[1], LIGHT.below[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -159,7 +170,7 @@ export class Renderer {
   }
 
   drawSky() {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     const inverse = mat4();
     mat4invert(inverse, mat4multiply(this.temporary, this.projection, this.view));
     gl.useProgram(this.sky.handle);
@@ -178,7 +189,7 @@ export class Renderer {
 
   // One lit surface. The model matrix places it in the world.
   drawSurface(mesh, model, options = {}) {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     gl.useProgram(this.scene.handle);
     const u = this.scene.uniforms;
     gl.uniformMatrix4fv(u.uProjection, false, this.projection);
@@ -218,7 +229,7 @@ export class Renderer {
 
   // Transparent surfaces: skid marks left on the tarmac.
   beginTransparentPass() {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
@@ -226,7 +237,7 @@ export class Renderer {
 
   // Soft billboard particles, such as tyre smoke.
   drawParticles(mesh, right, up) {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     gl.useProgram(this.particle.handle);
     gl.uniformMatrix4fv(this.particle.uniforms.uProjection, false, this.projection);
     gl.uniformMatrix4fv(this.particle.uniforms.uView, false, this.view);
@@ -237,7 +248,7 @@ export class Renderer {
   }
 
   endTransparentPass() {
-    const gl = this.gl;
+    const gl = this.gl.gl;
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   }

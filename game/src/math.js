@@ -192,23 +192,26 @@ export function mat4ortho(out, left, right, bottom, top, near, far) {
 
 export function mat4lookAt(out, eye, center, up) {
   const forward = v3normalize(vec3(), v3sub(vec3(), center, eye));
-  const side = v3normalize(vec3(), v3cross(vec3(), up, forward));
-  const trueUp = v3cross(vec3(), forward, side);
+  // The camera's right hand is forward x up and its up is side x forward, so
+  // the view stays right handed: the triangles keep their winding and the
+  // camera looks down its own negative z.
+  const side = v3normalize(vec3(), v3cross(vec3(), forward, up));
+  const trueUp = v3cross(vec3(), side, forward);
   out[0] = side[0];
   out[1] = trueUp[0];
-  out[2] = forward[0];
+  out[2] = -forward[0];
   out[3] = 0;
   out[4] = side[1];
   out[5] = trueUp[1];
-  out[6] = forward[1];
+  out[6] = -forward[1];
   out[7] = 0;
   out[8] = side[2];
   out[9] = trueUp[2];
-  out[10] = forward[2];
+  out[10] = -forward[2];
   out[11] = 0;
   out[12] = -v3dot(side, eye);
   out[13] = -v3dot(trueUp, eye);
-  out[14] = -v3dot(forward, eye);
+  out[14] = v3dot(forward, eye);
   out[15] = 1;
   return out;
 }

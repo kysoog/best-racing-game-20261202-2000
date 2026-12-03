@@ -19,11 +19,13 @@ export class Hud {
     this.buildMapPath();
   }
 
-  // The minimap outline, drawn once into an offscreen canvas.
+  // The minimap outline, drawn once into an offscreen canvas. It is drawn at
+  // the size of the canvas it goes on, so the course line cannot run off
+  // the edge of the panel.
   buildMapPath() {
     const canvas = document.createElement('canvas');
-    canvas.width = 240;
-    canvas.height = 240;
+    canvas.width = this.map.width;
+    canvas.height = this.map.height;
     const context = canvas.getContext('2d');
     const points = this.track.centre;
     let minX = Infinity;
@@ -36,7 +38,7 @@ export class Hud {
       minZ = Math.min(minZ, point[2]);
       maxZ = Math.max(maxZ, point[2]);
     }
-    const padding = 16;
+    const padding = 22;
     const scale = Math.min(
       (canvas.width - padding * 2) / (maxX - minX),
       (canvas.height - padding * 2) / (maxZ - minZ),
@@ -74,16 +76,17 @@ export class Hud {
     const width = this.map.width;
     const height = this.map.height;
     context.clearRect(0, 0, width, height);
-    context.drawImage(this.mapBase, 0, 0);
-    // Start line marker.
+    context.drawImage(this.mapBase, 0, 0, width, height);
+    // Start line marker: a short bar across the course, not a block that
+    // sits on top of it.
     const start = this.track.centre[this.track.startIndex];
     const startPoint = this.toMap(start[0], start[2]);
     context.fillStyle = '#f4f4f4';
-    context.fillRect(startPoint[0] - 3, startPoint[1] - 3, 6, 6);
+    context.fillRect(startPoint[0] - 4, startPoint[1] - 1, 8, 2);
     for (const car of this.race.cars) {
       const point = this.toMap(car.x, car.z);
       context.beginPath();
-      context.arc(point[0], point[1], car.isPlayer ? 6 : 4.5, 0, Math.PI * 2);
+      context.arc(point[0], point[1], car.isPlayer ? 5 : 3.5, 0, Math.PI * 2);
       context.fillStyle = car.isPlayer ? '#ffb648' : `rgb(${Math.round(car.driver.colour[0] * 255)}, ${Math.round(car.driver.colour[1] * 255)}, ${Math.round(car.driver.colour[2] * 255)})`;
       context.fill();
       context.lineWidth = 2;
@@ -91,6 +94,23 @@ export class Hud {
       context.stroke();
     }
     void player;
+  }
+
+  // The running order, under the minimap: who is where and how far back.
+  buildStandings() {
+    const race = this.race;
+    const leader = race.ranked[0];
+    return race.ranked.map((car, index) => {
+      let gap = 'LEADER';
+      if (index > 0 && leader) {
+        const metres = Math.max(0, leader.progress - car.progress);
+        gap = `+${metres.toFixed(0)}m`;
+      }
+      return `<div class="row${car.isPlayer ? ' me' : ''}">`
+        + `<span>${index + 1} ${car.name}</span>`
+        + `<span class="gap">${gap}</span>`
+        + '</div>';
+    }).join('');
   }
 
   // A short message across the middle of the screen.
@@ -110,6 +130,9 @@ export class Hud {
     this.elements.lapTimeValue.textContent = race.formatTime(race.clock - player.lapStartTime);
     this.elements.bestLapValue.textContent = race.formatTime(player.bestLap);
     this.elements.lastLapValue.textContent = race.formatTime(player.lastLap);
+    if (this.elements.standings) {
+      this.elements.standings.innerHTML = this.buildStandings();
+    }
 
     if (this.bannerTimer > 0) {
       this.bannerTimer -= dt;
