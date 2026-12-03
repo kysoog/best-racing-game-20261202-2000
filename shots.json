@@ -4,7 +4,7 @@
     "scene": "start",
     "seed": 7,
     "ready": true,
-    "bytes": 106165,
+    "bytes": 112393,
     "width": 1280,
     "height": 720,
     "exceptionCount": 0,
@@ -53,6 +53,83 @@
           "offRoad": false
         }
       ]
+    },
+    "hud": {
+      "panels": [
+        {
+          "name": "lap",
+          "x": 26,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 142,
+          "bottom": 109.9
+        },
+        {
+          "name": "pos",
+          "x": 156,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 272,
+          "bottom": 109.9
+        },
+        {
+          "name": "minimap",
+          "x": 1044,
+          "y": 22,
+          "w": 210,
+          "h": 210,
+          "right": 1254,
+          "bottom": 232
+        },
+        {
+          "name": "standings",
+          "x": 1064,
+          "y": 240,
+          "w": 190,
+          "h": 108,
+          "right": 1254,
+          "bottom": 348
+        },
+        {
+          "name": "speedo",
+          "x": 26,
+          "y": 551.3,
+          "w": 160.5,
+          "h": 102.7,
+          "right": 186.5,
+          "bottom": 654
+        },
+        {
+          "name": "timing",
+          "x": 26,
+          "y": 662,
+          "w": 365.2,
+          "h": 34,
+          "right": 391.2,
+          "bottom": 696
+        },
+        {
+          "name": "legend",
+          "x": 471,
+          "y": 642.3,
+          "w": 363.2,
+          "h": 53.7,
+          "right": 834.2,
+          "bottom": 696
+        },
+        {
+          "name": "circuit",
+          "x": 914,
+          "y": 636,
+          "w": 316,
+          "h": 60,
+          "right": 1230,
+          "bottom": 696
+        }
+      ],
+      "overlaps": []
     }
   },
   {
@@ -60,7 +137,7 @@
     "scene": "race",
     "seed": 7,
     "ready": true,
-    "bytes": 107988,
+    "bytes": 109758,
     "width": 1280,
     "height": 720,
     "exceptionCount": 0,
@@ -109,6 +186,83 @@
           "offRoad": false
         }
       ]
+    },
+    "hud": {
+      "panels": [
+        {
+          "name": "lap",
+          "x": 26,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 142,
+          "bottom": 109.9
+        },
+        {
+          "name": "pos",
+          "x": 156,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 272,
+          "bottom": 109.9
+        },
+        {
+          "name": "minimap",
+          "x": 1044,
+          "y": 22,
+          "w": 210,
+          "h": 210,
+          "right": 1254,
+          "bottom": 232
+        },
+        {
+          "name": "standings",
+          "x": 1064,
+          "y": 240,
+          "w": 190,
+          "h": 108,
+          "right": 1254,
+          "bottom": 348
+        },
+        {
+          "name": "speedo",
+          "x": 26,
+          "y": 551.3,
+          "w": 209.9,
+          "h": 102.7,
+          "right": 235.9,
+          "bottom": 654
+        },
+        {
+          "name": "timing",
+          "x": 26,
+          "y": 662,
+          "w": 418.3,
+          "h": 34,
+          "right": 444.3,
+          "bottom": 696
+        },
+        {
+          "name": "legend",
+          "x": 497.5,
+          "y": 642.3,
+          "w": 363.2,
+          "h": 53.7,
+          "right": 860.8,
+          "bottom": 696
+        },
+        {
+          "name": "circuit",
+          "x": 914,
+          "y": 636,
+          "w": 316,
+          "h": 60,
+          "right": 1230,
+          "bottom": 696
+        }
+      ],
+      "overlaps": []
     }
   },
   {
@@ -116,7 +270,7 @@
     "scene": "finish",
     "seed": 7,
     "ready": true,
-    "bytes": 117366,
+    "bytes": 116787,
     "width": 1280,
     "height": 720,
     "exceptionCount": 0,
@@ -165,6 +319,83 @@
           "offRoad": false
         }
       ]
+    },
+    "hud": {
+      "panels": [
+        {
+          "name": "lap",
+          "x": 26,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 142,
+          "bottom": 109.9
+        },
+        {
+          "name": "pos",
+          "x": 156,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 272,
+          "bottom": 109.9
+        },
+        {
+          "name": "minimap",
+          "x": 1044,
+          "y": 22,
+          "w": 210,
+          "h": 210,
+          "right": 1254,
+          "bottom": 232
+        },
+        {
+          "name": "standings",
+          "x": 1064,
+          "y": 240,
+          "w": 190,
+          "h": 108,
+          "right": 1254,
+          "bottom": 348
+        },
+        {
+          "name": "speedo",
+          "x": 26,
+          "y": 551.3,
+          "w": 209.9,
+          "h": 102.7,
+          "right": 235.9,
+          "bottom": 654
+        },
+        {
+          "name": "timing",
+          "x": 26,
+          "y": 662,
+          "w": 418.3,
+          "h": 34,
+          "right": 444.3,
+          "bottom": 696
+        },
+        {
+          "name": "legend",
+          "x": 497.5,
+          "y": 642.3,
+          "w": 363.2,
+          "h": 53.7,
+          "right": 860.8,
+          "bottom": 696
+        },
+        {
+          "name": "circuit",
+          "x": 914,
+          "y": 636,
+          "w": 316,
+          "h": 60,
+          "right": 1230,
+          "bottom": 696
+        }
+      ],
+      "overlaps": []
     }
   },
   {
@@ -172,7 +403,7 @@
     "scene": "results",
     "seed": 7,
     "ready": true,
-    "bytes": 78435,
+    "bytes": 70079,
     "width": 1280,
     "height": 720,
     "exceptionCount": 0,
@@ -221,6 +452,83 @@
           "offRoad": false
         }
       ]
+    },
+    "hud": {
+      "panels": [
+        {
+          "name": "lap",
+          "x": 26,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 142,
+          "bottom": 109.9
+        },
+        {
+          "name": "pos",
+          "x": 156,
+          "y": 22,
+          "w": 116,
+          "h": 87.9,
+          "right": 272,
+          "bottom": 109.9
+        },
+        {
+          "name": "minimap",
+          "x": 1044,
+          "y": 22,
+          "w": 210,
+          "h": 210,
+          "right": 1254,
+          "bottom": 232
+        },
+        {
+          "name": "standings",
+          "x": 1064,
+          "y": 240,
+          "w": 190,
+          "h": 108,
+          "right": 1254,
+          "bottom": 348
+        },
+        {
+          "name": "speedo",
+          "x": 26,
+          "y": 551.3,
+          "w": 209.9,
+          "h": 102.7,
+          "right": 235.9,
+          "bottom": 654
+        },
+        {
+          "name": "timing",
+          "x": 26,
+          "y": 662,
+          "w": 418.3,
+          "h": 34,
+          "right": 444.3,
+          "bottom": 696
+        },
+        {
+          "name": "legend",
+          "x": 497.5,
+          "y": 642.3,
+          "w": 363.2,
+          "h": 53.7,
+          "right": 860.8,
+          "bottom": 696
+        },
+        {
+          "name": "circuit",
+          "x": 914,
+          "y": 636,
+          "w": 316,
+          "h": 60,
+          "right": 1230,
+          "bottom": 696
+        }
+      ],
+      "overlaps": []
     }
   }
 ]

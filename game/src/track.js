@@ -593,19 +593,25 @@ export class Track {
     gantry.box([-towerOffset - 1.1, beamBottom, -0.5], [towerOffset + 1.1, beamTop, 0.5], steel);
     gantry.box([-towerOffset - 1.15, beamBottom, -0.56], [towerOffset + 1.15, beamBottom + 0.34, -0.5], trim);
     // One board, carrying the name of the circuit and the line it is. It is
-    // turned end for end, so it faces the cars as they arrive.
+    // turned end for end, so it faces the cars as they arrive, and it is
+    // hung on the top of the beam so the countdown does not cover it.
+    //
+    // The road frame is left handed, so the turn has to be matched in x as
+    // well: with the flip in x alone the letters are wound the wrong way
+    // round and the whole board is culled, and with no flip at all the words
+    // come out mirrored.
     const sign = buildSignPanel(
       ['VULTURE MESA', 'START / FINISH'],
-      0.85,
+      1.15,
       [0.97, 0.95, 0.9, 1],
       [0.11, 0.12, 0.15, 1],
       0.45,
     );
     gantry.append(sign, [
-      -1, 0, 0, 0,
+      1, 0, 0, 0,
       0, 1, 0, 0,
       0, 0, -1, 0,
-      0, 7.26, -0.575, 1,
+      0, 9.564, -0.575, 1,
     ]);
     // The five start lights, in a housing that hangs off the beam.
     this.lampPositions = [];
@@ -675,7 +681,13 @@ export class Track {
           [PALETTE.concrete[0] * 0.78, PALETTE.concrete[1] * 0.78, PALETTE.concrete[2] * 0.78, 1],
         );
       }
-      if (i % 9 === 0) {
+      // A stack of tyres standing on the gantry tower would sit inside the
+      // tower foot, so the start line is kept clear of them.
+      const fromStart = Math.min(
+        (i - this.startIndex + n) % n,
+        (this.startIndex - i + n) % n,
+      );
+      if (i % 9 === 0 && fromStart > 2) {
         const stack = this.pointAt(i, side * (half + 2.6));
         const ground = this.groundHeightAt(i, side * (half + 2.6));
         for (let layer = 0; layer < 2; layer += 1) {

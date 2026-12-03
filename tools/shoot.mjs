@@ -274,6 +274,51 @@ async function openPage(devtools, url) {
   return { sessionId, targetId, errors };
 }
 
+// The HUD panels, measured in the page: every panel that has to keep its
+// own pixels, with the box it occupies and any place where two of them
+// overlap. The record is the proof that the bottom band is clean.
+const HUD_PROBE = `(() => {
+  const panels = [
+    ['lap', '.top-left .readout:first-of-type'],
+    ['pos', '.top-left .readout:last-of-type'],
+    ['minimap', '#minimap'],
+    ['standings', '#standings'],
+    ['speedo', '#speedo'],
+    ['timing', '#gearline'],
+    ['legend', '#hint'],
+    ['circuit', '.hud-circuit'],
+  ];
+  const round = (value) => Math.round(value * 10) / 10;
+  const boxes = [];
+  for (const [name, selector] of panels) {
+    const node = document.querySelector(selector);
+    if (!node) continue;
+    const rect = node.getBoundingClientRect();
+    boxes.push({
+      name,
+      x: round(rect.x),
+      y: round(rect.y),
+      w: round(rect.width),
+      h: round(rect.height),
+      right: round(rect.right),
+      bottom: round(rect.bottom),
+    });
+  }
+  const overlaps = [];
+  for (let i = 0; i < boxes.length; i += 1) {
+    for (let j = i + 1; j < boxes.length; j += 1) {
+      const a = boxes[i];
+      const b = boxes[j];
+      const w = Math.min(a.right, b.right) - Math.max(a.x, b.x);
+      const h = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+      if (w > 0.5 && h > 0.5) {
+        overlaps.push({ a: a.name, b: b.name, w: round(w), h: round(h) });
+      }
+    }
+  }
+  return { panels: boxes, overlaps };
+})()`;
+
 // ------------------------------------------------------------------- the run
 
 function argument(name, fallback) {
@@ -335,6 +380,13 @@ try {
       page.errors.push({ kind: 'state', text: String(error.message ?? error) });
     }
 
+    let hud = null;
+    try {
+      hud = await evaluate(devtools, page.sessionId, HUD_PROBE);
+    } catch (error) {
+      page.errors.push({ kind: 'hud', text: String(error.message ?? error) });
+    }
+
     let bytes = 0;
     let width = 0;
     let height = 0;
@@ -368,6 +420,7 @@ try {
       errors: page.errors,
       shotError,
       state,
+      hud,
     };
     records.push(record);
 
@@ -379,6 +432,17 @@ try {
     );
     for (const error of page.errors) console.log(`   ${error.kind}: ${error.text}`);
     if (shotError) console.log(`   shotError: ${String(shotError).split('\n')[0]}`);
+    if (hud) {
+      for (const panel of hud.panels) {
+        console.log(
+          `   hud ${panel.name.padEnd(9)} x=${panel.x} y=${panel.y}`
+          + ` w=${panel.w} h=${panel.h} right=${panel.right} bottom=${panel.bottom}`,
+        );
+      }
+      for (const overlap of hud.overlaps) {
+        console.log(`   HUD OVERLAP ${overlap.a} x ${overlap.b}: ${overlap.w}x${overlap.h}`);
+      }
+    }
   }
 } finally {
   devtools.close();

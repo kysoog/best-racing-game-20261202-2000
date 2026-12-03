@@ -28,23 +28,33 @@
       <div id="standings" data-hud="standings"></div>
     </div>
 
-    <div class="corner bottom-left">
-      <div id="speedo">
-        <span class="value huge" data-hud="speedValue">0</span>
-        <span class="unit">KM/H</span>
+    <!-- The bottom band. Three panels side by side, none of them touching:
+         the speed and the lap times on the left, the controls in the
+         middle, the circuit name on the right. -->
+    <div class="hud-bottom">
+      <div class="hud-speed">
+        <div id="speedo">
+          <span class="value huge" data-hud="speedValue">0</span>
+          <span class="unit">KM/H</span>
+        </div>
+        <div id="gearline">
+          <span data-hud="lapTimeValue">00:00.000</span>
+          <span class="sep">·</span>
+          <span>BEST <b data-hud="bestLapValue">--:--.---</b></span>
+          <span class="sep">·</span>
+          <span>LAST <b data-hud="lastLapValue">--:--.---</b></span>
+        </div>
       </div>
-      <div id="gearline">
-        <span data-hud="lapTimeValue">00:00.000</span>
-        <span class="sep">·</span>
-        <span>BEST <b data-hud="bestLapValue">--:--.---</b></span>
-        <span class="sep">·</span>
-        <span>LAST <b data-hud="lastLapValue">--:--.---</b></span>
-      </div>
-    </div>
 
-    <div class="corner bottom-right">
-      <div id="circuitname">VULTURE MESA</div>
-      <div id="sablereach">SABLE REACH · DESERT CIRCUIT</div>
+      <div id="hint">
+        <span class="hint-line">W / ↑ throttle &nbsp;·&nbsp; S / ↓ brake &nbsp;·&nbsp; A D steer</span>
+        <span class="hint-line">SPACE handbrake &nbsp;·&nbsp; mouse look &nbsp;·&nbsp; R restart</span>
+      </div>
+
+      <div class="hud-circuit">
+        <div id="circuitname">VULTURE MESA</div>
+        <div id="sablereach">SABLE REACH · DESERT CIRCUIT</div>
+      </div>
     </div>
 
     <div id="countdown" data-hud="countdown"></div>
@@ -53,8 +63,6 @@
     <div id="results" data-hud="results">
       <div data-hud="resultsBody"></div>
     </div>
-
-    <div id="hint"><span>W / ↑ throttle &nbsp;·&nbsp; S / ↓ brake &nbsp;·&nbsp; A D steer &nbsp;·&nbsp; SPACE handbrake &nbsp;·&nbsp; mouse look &nbsp;·&nbsp; R restart</span></div>
   </div>
 </div>
 <script type="module" src="./src/main.js"></script>
